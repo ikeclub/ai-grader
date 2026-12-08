@@ -3,414 +3,880 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 阅卷助手 · 在线演示（虚构数据）</title>
+<meta name="color-scheme" content="light">
+<meta name="description" content="AI 阅卷助手演示页：模拟一份手写数学答卷，用来测试扩展的识别、填分和提交。">
+<title>AI 阅卷助手 · 在线演示</title>
 <style>
   :root{
-    --bg:#eef2f7; --card:#fff; --ink:#182230; --muted:#667085; --line:#d8e1ec;
-    --blue:#2563eb; --blue-soft:#eaf1ff; --green:#15803d; --green-soft:#e9f7ee;
-    --amber:#b45309; --amber-soft:#fff7e6; --red:#b42318; --red-soft:#fef3f2;
-    --shadow:0 10px 30px rgba(24,34,48,.08);
+    --ink:#18232a;
+    --ink-2:#3d4a50;
+    --muted:#5f6d67;
+    --paper:#fbf7ee;
+    --paper-deep:#f3ecdf;
+    --canvas:#f8f1e2;
+    --line:#e3d8c6;
+    --line-strong:#cfc2ad;
+    --red:#c64f3b;
+    --red-soft:#f6e2db;
+    --jade:#2f6b58;
+    --jade-soft:#e1efe8;
+    --white:#fffdf8;
+    --shadow:0 26px 70px -38px rgba(46,39,28,.45);
+    --sans:"Inter","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    --serif:Georgia,"Songti SC","STSong","Noto Serif SC",serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
   body{
-    overflow-x:hidden;
-    background:
-      radial-gradient(900px 420px at 12% -8%, #dbe8ff 0%, transparent 60%),
-      radial-gradient(700px 380px at 96% 4%, #e6f7ef 0%, transparent 55%),
-      var(--bg);
-    color:var(--ink);
-    font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    margin:0;
     min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 620px at 8% -12%, #e8f0ea 0%, rgba(232,240,234,0) 58%),
+      radial-gradient(900px 560px at 102% 2%, #f5e4da 0%, rgba(245,228,218,0) 55%),
+      #f4efe5;
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
   }
+  ::selection{background:#efc7ba;color:#1d272c}
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  a{color:inherit}
+  button,input{font:inherit}
+  button{cursor:pointer}
+
   .top{
-    display:flex;align-items:center;justify-content:space-between;gap:12px 16px;
+    width:min(1240px,100%);
+    margin:0 auto;
+    padding:28px 32px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .mark{
+    width:38px;height:38px;border-radius:11px;
+    display:grid;place-items:center;
+    background:var(--ink);
+    color:#f9f3e7;
+    font-family:var(--serif);
+    font-size:15px;font-weight:700;letter-spacing:.03em;
+    box-shadow:0 8px 16px -10px rgba(24,35,42,.55);
+  }
+  .brand b{display:block;font-size:16px;letter-spacing:.01em;line-height:1.2}
+  .brand small{display:block;margin-top:3px;color:var(--muted);font-size:11px;letter-spacing:.08em}
+  .top-right{display:flex;align-items:center;gap:18px;font-size:12px;color:var(--muted)}
+  .safe{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .safe i{width:6px;height:6px;border-radius:50%;background:var(--jade);box-shadow:0 0 0 4px rgba(47,107,88,.12)}
+  .top-right a{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .18s,color .18s}
+  .top-right a:hover{color:var(--ink);border-color:var(--ink)}
+
+  .shell{width:min(1240px,100%);margin:0 auto;padding:18px 32px 64px;flex:1 0 auto}
+  .intro{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(260px,360px);
+    gap:44px;
+    align-items:end;
+    padding:26px 0 32px;
+  }
+  .intro h1{
+    margin:0;
+    max-width:760px;
+    font-family:var(--serif);
+    font-size:clamp(36px,4.6vw,62px);
+    font-weight:600;
+    line-height:1.07;
+    letter-spacing:-.035em;
+  }
+  .intro h1 em{font-style:normal;color:var(--red)}
+  .intro-copy{padding-bottom:4px}
+  .intro-copy p{
+    margin:0;
+    color:var(--ink-2);
+    font-size:14px;
+    line-height:1.8;
+    max-width:36em;
+  }
+  .meta{
+    display:flex;
     flex-wrap:wrap;
-    max-width:1120px;margin:0 auto;padding:22px 24px 8px;
+    gap:0;
+    margin-top:18px;
+    color:var(--muted);
+    font-size:12px;
   }
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
-  .logo{
-    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-    background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;font-size:13px;font-weight:900;
-    box-shadow:0 6px 16px rgba(37,99,235,.28);
+  .meta span{padding:0 14px;border-left:1px solid var(--line-strong)}
+  .meta span:first-child{padding-left:0;border-left:0}
+
+  .workspace{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 336px;
+    gap:22px;
+    align-items:start;
+    min-width:0;
   }
-  .tag{
-    font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);
-    border:1px solid #cfe0ff;border-radius:999px;padding:2px 8px;margin-left:2px;
-  }
-  .meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
-  .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
-  .wrap{max-width:1120px;margin:0 auto;padding:8px 24px 34px}
-  .intro{padding:18px 2px 16px}
-  .intro h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:-.3px}
-  .intro p{margin:0;color:var(--muted)}
-  .notice{
-    margin-top:14px;display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap;
-    background:var(--amber-soft);border:1px solid #f5d9a8;color:#7a4a07;
-    border-radius:10px;padding:10px 12px;font-size:12.5px;
-  }
-  .notice b{white-space:nowrap}
-  .notice span{min-width:0;flex:1 1 240px}
-  .grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;min-width:0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:0}
-  .paper-card{padding:20px 20px 18px}
-  .cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-  .eyebrow{font-size:12px;color:var(--muted);font-weight:600}
-  .eyebrow b{color:var(--ink)}
-  .cardhead h2{font-size:17px;margin:3px 0 0}
-  .pill{font-size:12px;font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid #c9ecd4;border-radius:999px;padding:3px 9px;white-space:nowrap}
-  .q{
-    background:#f8fafc;border:1px solid #e4ebf3;border-radius:10px;
-    padding:11px 13px;font-size:13.5px;color:#344054;margin-bottom:14px;
-  }
-  .q b{color:var(--ink)}
-  .answer{
-    background:#f3f6fa;border:1px dashed #b9c8da;border-radius:12px;padding:14px;
-    cursor:crosshair;
-  }
+
   .paper{
-    background:#fbfaf4;border:1px solid #e7e2d2;border-radius:8px;padding:8px;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 2px 8px rgba(24,34,48,.04);
+    position:relative;
+    overflow:hidden;
+    min-width:0;
+    background:var(--paper);
+    border:1px solid #dfd2bd;
+    border-radius:20px;
+    padding:30px 36px 24px;
+    box-shadow:var(--shadow);
   }
-  #ansCanvas{display:block;width:100%;height:auto;border-radius:5px;background:#fbfaf4}
-  .grade{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
-  .grade label{font-weight:700;font-size:13px}
-  #score{
-    width:92px;height:40px;border:1.5px solid #b9c8da;border-radius:9px;
-    padding:0 10px;font:700 17px/1 inherit;color:var(--ink);background:#fff;outline:none;
+  .paper::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+      linear-gradient(90deg, rgba(198,79,59,.045) 0 1px, transparent 1px) 0 0/100% 100%,
+      radial-gradient(600px 240px at 50% 0%, rgba(255,255,255,.62), transparent 70%);
+    opacity:.55;
   }
-  #score:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
-  .unit{color:var(--muted);font-size:12.5px;margin-left:-3px}
-  #submit{
-    height:40px;border:0;border-radius:9px;padding:0 18px;cursor:pointer;
-    background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font:700 13.5px/1 inherit;
-    box-shadow:0 6px 14px rgba(37,99,235,.25);transition:transform .15s,box-shadow .15s;
+  .paper > *{position:relative;z-index:1}
+
+  .paper-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:20px;
+    padding-bottom:17px;
+    border-bottom:1px solid var(--line);
   }
-  #submit:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,99,235,.3)}
-  #submit:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
-  .tip{font-size:12.5px;color:var(--red);min-height:20px}
-  .tip.ok{color:var(--green)}
-  .side{display:grid;gap:14px}
-  .side .card{padding:16px}
-  .side h3{font-size:13px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
-  .side h3 span{font-size:11px;color:var(--muted);font-weight:500}
-  .steps{margin:0;padding-left:18px;color:#475467;font-size:12.5px}
-  .steps li{margin:0 0 7px}
-  .steps li:last-child{margin-bottom:0}
-  .steps b{color:var(--ink)}
-  .record{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-  .record li{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    padding:7px 9px;border:1px solid #e7edf4;border-radius:8px;background:#fbfdff;font-size:12.5px;
+  .progress{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:650;
+    letter-spacing:.14em;
+    text-transform:uppercase;
   }
-  .record .score{font-weight:800;color:var(--blue)}
-  .record .empty{color:var(--muted);background:transparent;border-style:dashed;justify-content:center}
-  details.rubric{border-top:1px solid #edf1f5;margin-top:12px;padding-top:10px}
-  details.rubric summary{cursor:pointer;font-size:12.5px;font-weight:700;color:#344054}
-  details.rubric p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
-  details.rubric ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px}
-  .done{
-    display:none;margin-top:12px;padding:12px;border-radius:10px;
-    background:var(--green-soft);border:1px solid #c9ecd4;color:#14532d;font-size:13px;
+  .progress b{color:var(--red);font-variant-numeric:tabular-nums}
+  h2{
+    margin:7px 0 0;
+    font-family:var(--serif);
+    font-size:30px;
+    font-weight:600;
+    letter-spacing:-.025em;
   }
-  .done.show{display:block}
-  footer{max-width:1120px;margin:0 auto;padding:0 24px 26px;color:#98a2b3;font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  @media (max-width:860px){
-    .grid{grid-template-columns:1fr}
-    .side{grid-template-columns:1fr 1fr}
+  .max{
+    flex:none;
+    padding:7px 11px;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    color:var(--ink-2);
+    background:rgba(255,253,248,.55);
+    font-size:11px;
+    letter-spacing:.03em;
   }
-  @media (max-width:560px){
-    .top,.wrap,footer{padding-left:14px;padding-right:14px}
+  .max b{font-size:13px;font-variant-numeric:tabular-nums}
+
+  .prompt{
+    display:grid;
+    grid-template-columns:58px minmax(0,1fr);
+    gap:16px;
+    padding:19px 0 20px;
+    border-bottom:1px dashed var(--line);
+  }
+  .prompt .label{
+    padding-top:4px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.12em;
+  }
+  .prompt p{
+    margin:0;
+    color:#25323a;
+    font-family:var(--serif);
+    font-size:19px;
+    line-height:1.72;
+    letter-spacing:.005em;
+  }
+
+  .answer{
+    position:relative;
+    margin:20px 0 18px;
+    border:1px solid #ded2bf;
+    border-radius:12px;
+    overflow:hidden;
+    background:var(--canvas);
+  }
+  #answerCanvas{display:block;width:100%;height:auto;aspect-ratio:1000/460}
+  .answer-hint{
+    position:absolute;
+    right:13px;
+    bottom:9px;
+    color:#7d705d;
+    font-size:9px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    user-select:none;
+  }
+
+  .grade-row{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    flex-wrap:wrap;
+    padding-top:2px;
+  }
+  .grade-row > label{font-size:13px;font-weight:650}
+  .score-box{
+    display:flex;
+    align-items:center;
+    height:46px;
+    padding:0 12px;
+    border:1px solid var(--line-strong);
+    border-radius:10px;
+    background:var(--white);
+    transition:border-color .18s,box-shadow .18s;
+  }
+  .score-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(24,35,42,.08)}
+  .score-box input{
+    width:62px;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:var(--ink);
+    font-family:var(--mono);
+    font-size:18px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;
+  }
+  .score-box input::-webkit-outer-spin-button,
+  .score-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .score-box input::placeholder{color:#796c59;font-weight:500}
+  .score-box span{color:var(--muted);font-size:12px;white-space:nowrap}
+  .score-box span b{color:var(--ink-2);font-weight:650}
+
+  .primary,.ghost{
+    height:46px;
+    border-radius:10px;
+    padding:0 20px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.02em;
+    transition:transform .18s,background .18s,border-color .18s,box-shadow .18s;
+  }
+  .primary{
+    border:0;
+    background:var(--ink);
+    color:var(--white);
+    box-shadow:0 12px 22px -14px rgba(24,35,42,.7);
+  }
+  .primary:hover{background:#273840;transform:translateY(-1px)}
+  .primary:active{transform:translateY(0)}
+  .ghost{
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color:var(--ink-2);
+  }
+  .ghost:hover{border-color:var(--ink);background:rgba(255,253,248,.6)}
+  .ghost:disabled{opacity:.35;cursor:not-allowed}
+
+  .rubric{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}
+  .rubric summary{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    width:max-content;
+    cursor:pointer;
+    list-style:none;
+    color:var(--ink-2);
+    font-size:12px;
+    font-weight:600;
+  }
+  .rubric summary::-webkit-details-marker{display:none}
+  .rubric summary::before{
+    content:"";
+    width:7px;height:7px;
+    border-right:1.5px solid currentColor;
+    border-bottom:1.5px solid currentColor;
+    transform:rotate(-45deg);
+    transition:transform .18s;
+    margin-left:2px;
+  }
+  .rubric[open] summary::before{transform:rotate(45deg)}
+  .rubric-body{
+    margin-top:12px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:8px 18px;
+    color:var(--ink-2);
+    font-size:12px;
+    line-height:1.65;
+  }
+  .rubric-body .sum{
+    grid-column:1/-1;
+    color:var(--muted);
+    padding-bottom:8px;
+    border-bottom:1px dashed var(--line);
+    margin-bottom:2px;
+  }
+  .rubric-body .pts{
+    color:var(--ink);
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:700;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{
+    padding:19px 19px 17px;
+    border:1px solid #ddd1bf;
+    border-radius:16px;
+    background:rgba(255,253,248,.82);
+    box-shadow:0 14px 34px -30px rgba(46,39,28,.55);
+    backdrop-filter:blur(8px);
+  }
+  .card-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:13px;
+  }
+  .card h3{
+    margin:0;
+    font-family:var(--serif);
+    font-size:18px;
+    font-weight:600;
+    letter-spacing:-.015em;
+  }
+  .card-head span{color:var(--muted);font-size:10px;letter-spacing:.08em;white-space:nowrap}
+  .how{
+    list-style:none;
+    counter-reset:step;
+    margin:0;
+    padding:0;
+    display:grid;
+    gap:12px;
+  }
+  .how li{
+    counter-increment:step;
+    display:grid;
+    grid-template-columns:22px minmax(0,1fr);
+    gap:10px;
+    color:var(--ink-2);
+    font-size:12px;
+    line-height:1.65;
+  }
+  .how li::before{
+    content:counter(step);
+    width:20px;height:20px;
+    display:grid;place-items:center;
+    border:1px solid var(--line-strong);
+    border-radius:50%;
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:10px;
+    line-height:1;
+  }
+  .how b{color:var(--ink);font-weight:650}
+  .records{display:grid}
+  .record{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:12px;
+    padding:10px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .record:last-child{border-bottom:0;padding-bottom:0}
+  .record:first-child{padding-top:0}
+  .record b{display:block;font-size:12px;font-weight:650;line-height:1.4}
+  .record small{display:block;margin-top:2px;color:var(--muted);font-size:10px;letter-spacing:.02em}
+  .record .pts{
+    color:var(--jade);
+    font-family:var(--serif);
+    font-size:20px;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .record .pts span{color:var(--muted);font-family:var(--sans);font-size:10px;font-weight:500}
+  .empty{
+    padding:22px 12px;
+    border:1px dashed var(--line-strong);
+    border-radius:10px;
+    color:var(--muted);
+    font-size:12px;
+    text-align:center;
+    line-height:1.6;
+  }
+  .side-note{
+    margin:2px 2px 0;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.7;
+  }
+  .side-note b{color:var(--ink-2);font-weight:600}
+
+  .done{display:none;padding:42px 8px 30px;text-align:center}
+  .paper.is-done .done{display:block}
+  .paper.is-done .prompt,
+  .paper.is-done .answer,
+  .paper.is-done .grade-row,
+  .paper.is-done .rubric{display:none}
+  .done .seal{
+    width:52px;height:52px;
+    margin:0 auto 18px;
+    display:grid;place-items:center;
+    border:2px solid var(--red);
+    border-radius:50%;
+    color:var(--red);
+    font-family:var(--serif);
+    font-size:21px;
+    transform:rotate(-7deg);
+    opacity:.9;
+  }
+  .done h3{
+    margin:0;
+    font-family:var(--serif);
+    font-size:30px;
+    font-weight:600;
+    letter-spacing:-.03em;
+  }
+  .done p{
+    margin:10px auto 0;
+    max-width:38ch;
+    color:var(--ink-2);
+    font-size:13px;
+    line-height:1.7;
+  }
+  .done .primary{margin-top:22px}
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:28px;
+    z-index:20;
+    transform:translate(-50%,14px);
+    max-width:calc(100vw - 32px);
+    padding:11px 17px;
+    border-radius:10px;
+    background:var(--ink);
+    color:var(--white);
+    box-shadow:0 18px 40px -16px rgba(24,35,42,.55);
+    font-size:12px;
+    letter-spacing:.01em;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{background:var(--red)}
+
+  .foot{
+    width:min(1240px,100%);
+    margin:0 auto;
+    padding:0 32px 34px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+  }
+  .foot a{text-decoration:none;border-bottom:1px solid var(--line-strong);transition:color .18s,border-color .18s}
+  .foot a:hover{color:var(--ink);border-color:var(--ink)}
+  .foot .made{white-space:nowrap}
+
+  @media (max-width:980px){
+    .workspace{grid-template-columns:1fr}
+    .side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .side-note{grid-column:1/-1}
+    .intro{grid-template-columns:1fr;gap:18px}
+    .intro-copy p{max-width:52em}
+  }
+  @media (max-width:680px){
+    .top{padding:20px 18px 8px;align-items:center}
+    .top-right{gap:12px;flex-direction:row;align-items:center}
+    .safe{display:none}
+    .shell{padding:10px 18px 48px}
+    .intro{padding:18px 0 24px}
+    .intro h1{font-size:clamp(32px,9vw,44px);letter-spacing:-.04em}
+    .intro-copy p{font-size:13px}
+    .meta span{padding:0 10px}
+    .paper{padding:22px 18px 18px;border-radius:15px}
+    h2{font-size:26px}
+    .prompt{grid-template-columns:1fr;gap:4px;padding:15px 0 16px}
+    .prompt .label{padding-top:0}
+    .prompt p{font-size:17px;line-height:1.68}
+    .answer{margin:16px 0}
+    .grade-row{gap:8px}
+    .grade-row > label{width:100%}
+    .primary,.ghost{height:43px;padding:0 14px;font-size:12px}
+    .score-box{height:43px}
     .side{grid-template-columns:1fr}
-    .intro h1{font-size:20px}
-    .meta{font-size:11px;gap:6px}
-    .tag{font-size:10px}
-    .paper-card{padding:16px 14px 14px}
-    .grade{gap:7px}
-    #score{width:84px}
+    .foot{padding:0 18px 26px;flex-direction:column;align-items:flex-start;gap:6px}
+    .foot .made{white-space:normal}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
   }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">AI</span> 阅卷助手 <span class="tag">在线演示</span></div>
-  <div class="meta"><span class="dot"></span>演示数据 · 不含真实学生信息</div>
+  <a class="brand" href="demo.html" aria-label="AI 阅卷助手">
+    <span class="mark">AI</span>
+    <span><b>AI 阅卷助手</b><small>在线演示 · DEMO</small></span>
+  </a>
+  <div class="top-right">
+    <span class="safe"><i></i>演示数据 · 不含真实学生信息</span>
+    <a href="https://ikeclub.github.io/ai-grader/privacy.html">隐私政策</a>
+  </div>
 </header>
 
-<main class="wrap">
+<main class="shell">
   <section class="intro">
-    <h1>八年级数学 · 随堂练习</h1>
-    <p>共 3 份 · 每题 10 分 · 提交评分后自动进入下一份</p>
-    <div class="notice">
-      <b>说明</b>
-      <span>这是给审核员和买家试用的模拟阅卷页。学生姓名、答案、分数全部虚构；页面不联网、不保存任何内容。</span>
+    <h1>把一份手写答案，<br><em>批成一条清晰的记录。</em></h1>
+    <div class="intro-copy">
+      <p>这是给审核员和买家试用的模拟阅卷页。点扩展侧边栏里的“识别当前页”，看它怎样读答案、填分、提交；也可以先手动打个分试试。</p>
+      <div class="meta">
+        <span>3 份练习</span>
+        <span>每题 10 分</span>
+        <span>提交后自动下一份</span>
+      </div>
     </div>
   </section>
 
-  <div class="grid">
-    <section class="card paper-card">
-      <div class="cardhead">
+  <div class="workspace">
+    <section class="paper" id="paper" aria-label="模拟学生答卷">
+      <div class="paper-head">
         <div>
-          <div class="eyebrow">第 <b id="no">1</b> / <b id="total">3</b> 份</div>
-          <h2>解答题</h2>
+          <div class="progress">第 <b id="no">1</b> / 3 份</div>
+          <h2 id="qtitle">解答题</h2>
         </div>
-        <span class="pill">满分 10 分</span>
+        <span class="max">满分 <b id="max">10</b> 分</span>
       </div>
 
-      <div class="q" id="question">
-        <b>题目：</b><span id="qtext"></span>
+      <div class="prompt">
+        <span class="label">题目</span>
+        <p id="stem"></p>
       </div>
 
-      <div class="answer" id="studentAnswer" title="学生答案区">
-        <div class="paper">
-          <canvas id="ansCanvas" width="900" height="340" aria-label="学生手写答案"></canvas>
-        </div>
+      <div id="studentAnswer" class="answer" aria-label="学生手写答案">
+        <canvas id="answerCanvas" width="1000" height="460" role="img" aria-label="第 1 份学生手写答案的模拟图片"></canvas>
+        <span class="answer-hint">虚构作答 · 仅用于演示</span>
       </div>
 
-      <div class="grade">
+      <div class="grade-row">
         <label for="score">得分</label>
-        <input id="score" name="score" type="number" min="0" max="10" step="0.5" placeholder="0–10" autocomplete="off">
-        <span class="unit">/ 10</span>
-        <button id="submit" type="button">提交评分</button>
-        <span id="tip" class="tip" role="status"></span>
+        <div class="score-box">
+          <input id="score" name="score" type="number" min="0" max="10" step="0.5" placeholder="0–10" inputmode="decimal" autocomplete="off">
+          <span>/ <b id="max2">10</b></span>
+        </div>
+        <button class="primary" id="submit" type="button">提交评分</button>
+        <button class="ghost" id="prev" type="button">上一份</button>
       </div>
-
-      <div id="done" class="done">3 份已全部提交。刷新页面可重新演示。</div>
 
       <details class="rubric">
         <summary>查看本题评分标准</summary>
-        <p>满分 10 分：设未知数 2 分；列方程 3 分；解方程 3 分；写答和单位 2 分。</p>
-        <ul>
-          <li>只有答案、没有过程：最多 4 分。</li>
-          <li>方程正确但计算错误：过程分照给，结果分扣。</li>
-          <li>单位缺失或写错：扣 1 分。</li>
-        </ul>
+        <div class="rubric-body" id="rubric"></div>
       </details>
+
+      <div class="done" id="done">
+        <div class="seal">阅</div>
+        <h3>3 份已全部提交</h3>
+        <p id="doneSummary">演示结束。刷新页面可以重新开始；真实使用时，这些记录会保存在你自己的浏览器里。</p>
+        <button class="primary" id="restart" type="button">重新演示</button>
+      </div>
     </section>
 
     <aside class="side">
       <section class="card">
-        <h3>怎么试 <span>约 2 分钟</span></h3>
-        <ol class="steps">
-          <li>在扩展里填好<b>模型接口和 Key</b>（模型费由你付给服务商）。</li>
-          <li>回到本页，点扩展图标打开侧边栏，点<b>“识别当前页”</b>。</li>
-          <li>确认答案区、分数栏、提交按钮都识别到。</li>
-          <li>点<b>“开始阅卷”</b>，看它自动填分；也可以先手动打个分试试。</li>
+        <div class="card-head"><h3>怎么试</h3><span>约 2 分钟</span></div>
+        <ol class="how">
+          <li><span>在扩展设置里填<b>自己的模型接口和 Key</b>。模型费由你付给服务商。</span></li>
+          <li><span>回到本页，点扩展图标打开侧边栏，再点<b>“识别当前页”</b>。</span></li>
+          <li><span>确认答案区、分数框、提交按钮都识别到；不放心就手动点选一次。</span></li>
+          <li><span>点<b>“开始阅卷”</b>，看它自动填分；也可以先自己填一个分数提交。</span></li>
         </ol>
       </section>
 
       <section class="card">
-        <h3>评分记录 <span id="recCount">0 条</span></h3>
-        <ul class="record" id="rec">
-          <li class="empty">还没有提交记录</li>
-        </ul>
+        <div class="card-head"><h3>批改记录</h3><span id="count">0 条</span></div>
+        <div class="records" id="records">
+          <div class="empty">还没有提交记录<br>提交后，这里会出现每一份的分数。</div>
+        </div>
       </section>
+
+      <p class="side-note"><b>说明：</b>这个页面只模拟“阅卷网站”。真正读答案、评分、填分的是扩展；演示页不联网、不保存任何内容。</p>
     </aside>
   </div>
 </main>
 
-<footer>
-  <span>AI 阅卷助手 · 演示页 v1.0</span>
-  <span>静态页面 · 可放在 GitHub Pages / 任意 HTTPS 静态托管</span>
+<footer class="foot">
+  <span>AI 阅卷助手 · 演示页 v1.1</span>
+  <span>静态页面，可放在 GitHub Pages / 任意 HTTPS 静态托管</span>
+  <span class="made">由 <a href="https://github.com/ikeclub/ai-grader">艾克的Ai工坊</a> 开发</span>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
   "use strict";
 
-  const students = [
+  const QUESTIONS = [
     {
-      name: "示例学生 A",
-      distance: 60,
-      answer: [
+      no: 1,
+      title: "解答题",
+      max: 10,
+      stem: "甲、乙两人从相距 60 千米的两地同时出发，相向而行。甲每小时比乙少走 2 千米，3 小时后两人相遇。求甲、乙两人的速度各是多少？",
+      lines: [
         "解：设甲的速度为 x 千米/时，",
         "则乙的速度为 (x + 2) 千米/时。",
         "根据题意：3x + 3(x + 2) = 60",
         "6x + 6 = 60，解得 x = 9。",
         "答：甲的速度是 9 千米/时，乙是 11 千米/时。"
-      ]
+      ],
+      rubric: [
+        ["设甲的速度为 x，乙为 x + 2", 2],
+        ["按相遇关系列出方程", 3],
+        ["解方程得到 x = 9", 3],
+        ["写出乙的速度并作答", 2]
+      ],
+      note: "设未知数 2 分，列方程 3 分，解方程 3 分，作答 2 分。"
     },
     {
-      name: "示例学生 B",
-      distance: 72,
-      answer: [
-        "解：设甲每小时行 x 千米，乙每小时行",
-        "(x + 2) 千米。",
-        "3x + 3(x + 2) = 72",
-        "6x + 6 = 72，x = 11。",
-        "答：甲的速度是 11 千米/时，乙是 13 千米/时。"
-      ]
+      no: 2,
+      title: "解答题",
+      max: 10,
+      stem: "某工程队修一条 1200 米长的路，前 3 天每天修 80 米。剩下的要求 6 天修完，平均每天要修多少米？",
+      lines: [
+        "解：前 3 天修了 3 × 80 = 240 米。",
+        "剩下 1200 - 240 = 960 米。",
+        "960 ÷ 6 = 160 米。",
+        "答：平均每天要修 160 米。"
+      ],
+      rubric: [
+        ["算出前 3 天修的长度", 2],
+        ["算出剩下的长度", 3],
+        ["用剩下的长度除以 6", 3],
+        ["写出答案和单位", 2]
+      ],
+      note: "分步给分；只写最终答案、没有过程，最多得 2 分。"
     },
     {
-      name: "示例学生 C",
-      distance: 54,
-      answer: [
-        "解：设甲的速度为 x 千米/时，",
-        "乙的速度为 (x + 2) 千米/时。",
-        "3x + 3(x + 2) = 54",
-        "6x = 48，x = 8。",
-        "答：甲的速度是 8 千米/时，乙是 10 千米/时。"
-      ]
+      no: 3,
+      title: "解答题",
+      max: 10,
+      stem: "一次函数 y = kx + b 的图象经过点 A(0, 3) 和 B(2, 7)，求这个一次函数的解析式。",
+      lines: [
+        "解：把 A(0, 3) 代入，得 b = 3。",
+        "把 B(2, 7) 代入，得 2k + 3 = 7。",
+        "解得 k = 2。",
+        "所以 y = 2x + 3。"
+      ],
+      rubric: [
+        ["代入 A 点求出 b", 2],
+        ["代入 B 点列出关于 k 的方程", 3],
+        ["解出 k = 2", 3],
+        ["写出完整解析式", 2]
+      ],
+      note: "解析式必须写全；只写 k、b 的值不写 y = kx + b，扣 1 分。"
     }
   ];
 
   const $ = (id) => document.getElementById(id);
-  const canvas = $("ansCanvas");
+  const canvas = $("answerCanvas");
   const ctx = canvas.getContext("2d");
+  const done = new Map();
   let index = 0;
-  const records = [];
+  let toastTimer = 0;
 
-  function questionText(distance) {
-    return "甲、乙两人从相距 " + distance + " 千米的两地同时出发，相向而行。甲每小时比乙少走 2 千米，3 小时后两人相遇。求甲、乙两人的速度各是多少？";
-  }
-
-  // 画一张“手写答题纸”：横线、页边、略带抖动的字迹；全部是虚构内容。
-  function drawAnswer(student) {
-    const W = canvas.width, H = canvas.height;
+  function drawPaper(q) {
+    const W = canvas.width;
+    const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    const paper = ctx.createLinearGradient(0, 0, 0, H);
-    paper.addColorStop(0, "#fdfcf7");
-    paper.addColorStop(1, "#faf8ef");
-    ctx.fillStyle = paper;
+    ctx.fillStyle = "#f8f1e2";
     ctx.fillRect(0, 0, W, H);
 
-    // 横线
-    ctx.strokeStyle = "#dfe8f2";
+    const glow = ctx.createLinearGradient(0, 0, W, H);
+    glow.addColorStop(0, "rgba(255,255,255,.55)");
+    glow.addColorStop(.55, "rgba(255,255,255,0)");
+    glow.addColorStop(1, "rgba(197,173,139,.08)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(64,88,92,.13)";
     ctx.lineWidth = 1;
-    for (let y = 62; y < H - 18; y += 42) {
+    for (let y = 104; y < H - 20; y += 52) {
       ctx.beginPath();
       ctx.moveTo(34, y + .5);
       ctx.lineTo(W - 26, y + .5);
       ctx.stroke();
     }
 
-    // 左侧页边线
-    ctx.strokeStyle = "#f0c9c9";
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "rgba(198,79,59,.34)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(84.5, 18);
-    ctx.lineTo(84.5, H - 18);
+    ctx.moveTo(86, 34);
+    ctx.lineTo(86, H - 24);
     ctx.stroke();
 
-    // 标题
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "600 13px -apple-system, 'Microsoft YaHei', sans-serif";
-    ctx.fillText("解答题 · 第 " + (index + 1) + " 份", 34, 34);
+    ctx.fillStyle = "rgba(120,106,86,.62)";
+    ctx.font = '13px "SFMono-Regular", Consolas, monospace';
+    ctx.fillText("DEMO / " + String(q.no).padStart(2, "0"), 104, 58);
 
-    // 手写体：优先楷体；没有楷体时退回系统字体，仍然可读
-    const family = "'KaiTi','STKaiti','Kaiti SC','楷体','Microsoft YaHei',sans-serif";
-    const lines = student.answer;
-    let y = 78;
-    for (let li = 0; li < lines.length; li++) {
-      const line = lines[li];
-      let x = 104;
-      const size = 27;
-      ctx.font = "400 " + size + "px " + family;
-      ctx.fillStyle = "#1f2a44";
-      // 逐字轻微抖动，像手写，但保持可读
-      for (let ci = 0; ci < line.length; ci++) {
-        const ch = line[ci];
-        const jx = Math.sin((li + 1) * 9 + ci * 1.7) * 1.2;
-        const jy = Math.cos((li + 2) * 5 + ci * 2.1) * 1.3;
-        const rot = Math.sin(ci * 1.3 + li) * 0.018;
-        ctx.save();
-        ctx.translate(x + jx, y + jy);
-        ctx.rotate(rot);
-        ctx.fillText(ch, 0, 0);
-        ctx.restore();
-        x += ctx.measureText(ch).width + 1.1;
-        if (x > W - 46) break;
+    const answerFont = '"KaiTi","STKaiti","Kaiti SC","Segoe Script","Comic Sans MS",cursive';
+    const startY = 140;
+    const lineHeight = 52;
+    const maxWidth = W - 132;
+
+    q.lines.forEach((line, i) => {
+      let size = 29;
+      ctx.font = `${size}px ${answerFont}`;
+      while (ctx.measureText(line).width > maxWidth && size > 20) {
+        size -= 1;
+        ctx.font = `${size}px ${answerFont}`;
       }
-      y += 42;
-    }
-
-    // 右下角落款，作为一个“平台水印”，不影响识别
-    ctx.fillStyle = "#b6c2d2";
-    ctx.font = "500 11px -apple-system, 'Microsoft YaHei', sans-serif";
-    ctx.fillText("DEMO · 虚构答案", W - 142, H - 16);
-  }
-
-  function render() {
-    const s = students[index];
-    $("no").textContent = String(index + 1);
-    $("total").textContent = String(students.length);
-    $("qtext").textContent = questionText(s.distance);
-    $("score").value = "";
-    $("tip").textContent = "";
-    $("tip").className = "tip";
-    $("submit").disabled = false;
-    $("submit").textContent = "提交评分";
-    $("done").classList.remove("show");
-    drawAnswer(s);
-    $("score").focus();
-  }
-
-  function renderRecords() {
-    const ul = $("rec");
-    $("recCount").textContent = records.length + " 条";
-    ul.innerHTML = "";
-    if (!records.length) {
-      const li = document.createElement("li");
-      li.className = "empty";
-      li.textContent = "还没有提交记录";
-      ul.appendChild(li);
-      return;
-    }
-    records.forEach((r) => {
-      const li = document.createElement("li");
-      const name = document.createElement("span");
-      name.textContent = r.name;
-      const score = document.createElement("span");
-      score.className = "score";
-      score.textContent = r.score + " 分";
-      li.append(name, score);
-      ul.appendChild(li);
+      ctx.fillStyle = "#25323a";
+      ctx.fillText(line, 112, startY + i * lineHeight);
     });
   }
 
-  function submit() {
-    const raw = $("score").value;
-    const value = Number(raw);
-    if (raw === "" || !Number.isFinite(value) || value < 0 || value > 10) {
-      $("tip").textContent = "请输入 0–10 之间的分数";
-      $("tip").className = "tip";
-      $("score").focus();
+  function renderRubric(q) {
+    const body = $("rubric");
+    body.innerHTML = "";
+    const sum = document.createElement("div");
+    sum.className = "sum";
+    sum.textContent = q.note;
+    body.appendChild(sum);
+    q.rubric.forEach(([text, points]) => {
+      const t = document.createElement("div");
+      t.textContent = text;
+      const p = document.createElement("div");
+      p.className = "pts";
+      p.textContent = points + " 分";
+      body.appendChild(t);
+      body.appendChild(p);
+    });
+  }
+
+  function renderRecords() {
+    const box = $("records");
+    const rows = [...done.entries()].sort((a, b) => a[0] - b[0]);
+    $("count").textContent = rows.length + " 条";
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty">还没有提交记录<br>提交后，这里会出现每一份的分数。</div>';
       return;
     }
+    box.innerHTML = "";
+    rows.forEach(([idx, item]) => {
+      const q = QUESTIONS[idx];
+      const row = document.createElement("div");
+      row.className = "record";
+      const left = document.createElement("div");
+      const b = document.createElement("b");
+      b.textContent = `第 ${q.no} 份 · ${q.title}`;
+      const s = document.createElement("small");
+      s.textContent = item.at;
+      left.appendChild(b);
+      left.appendChild(s);
+      const pts = document.createElement("div");
+      pts.className = "pts";
+      pts.innerHTML = `${item.score}<span> / ${q.max}</span>`;
+      row.appendChild(left);
+      row.appendChild(pts);
+      box.appendChild(row);
+    });
+  }
 
-    records.push({ name: "第 " + (index + 1) + " 份 · " + students[index].name, score: value });
+  function render() {
+    const q = QUESTIONS[index];
+    $("no").textContent = q.no;
+    $("qtitle").textContent = q.title;
+    $("max").textContent = q.max;
+    $("max2").textContent = q.max;
+    $("stem").textContent = q.stem;
+    $("score").max = q.max;
+    $("score").value = done.has(index) ? done.get(index).score : "";
+    $("prev").disabled = index === 0;
+    canvas.setAttribute("aria-label", `第 ${q.no} 份学生手写答案的模拟图片`);
+    $("paper").classList.toggle("is-done", index === QUESTIONS.length && done.size === QUESTIONS.length);
+    drawPaper(q);
+    renderRubric(q);
     renderRecords();
-    $("tip").textContent = "已提交 " + value + " 分";
-    $("tip").className = "tip ok";
-    $("submit").disabled = true;
+  }
 
-    if (index >= students.length - 1) {
-      $("score").disabled = true;
-      $("submit").textContent = "已完成";
-      $("done").classList.add("show");
+  function toast(text, bad = false) {
+    const el = $("toast");
+    el.textContent = text;
+    el.classList.toggle("bad", bad);
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function submit() {
+    const q = QUESTIONS[index];
+    const raw = $("score").value.trim();
+    const n = Number(raw);
+    if (raw === "" || !Number.isFinite(n) || n < 0 || n > q.max) {
+      $("score").focus();
+      toast(`请填 0 到 ${q.max} 之间的分数`, true);
       return;
     }
+    const score = Math.round(n * 2) / 2;
+    done.set(index, {
+      score,
+      at: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })
+    });
+    renderRecords();
+    toast(`第 ${q.no} 份已提交：${score} / ${q.max} 分`);
 
-    // 模拟真实阅卷平台：提交后自动切到下一份
-    window.setTimeout(() => {
-      index += 1;
-      $("score").disabled = false;
-      render();
-    }, 420);
+    if (index < QUESTIONS.length - 1) {
+      setTimeout(() => {
+        index += 1;
+        render();
+        $("score").focus();
+      }, 420);
+    } else {
+      $("paper").classList.add("is-done");
+      $("doneSummary").textContent = "演示结束。刷新页面可以重新开始；真实使用时，这些记录会保存在你自己的浏览器里。";
+    }
   }
 
   $("submit").addEventListener("click", submit);
-  $("score").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
+  $("score").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
       submit();
     }
   });
+  $("prev").addEventListener("click", () => {
+    if (index > 0) {
+      index -= 1;
+      $("paper").classList.remove("is-done");
+      render();
+    }
+  });
+  $("restart").addEventListener("click", () => {
+    done.clear();
+    index = 0;
+    $("paper").classList.remove("is-done");
+    render();
+    $("score").focus();
+  });
 
   render();
-  renderRecords();
 })();
 </script>
 </body>
 </html>
+
