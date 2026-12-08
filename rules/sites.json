@@ -1,0 +1,11 @@
+[
+  {
+    "name": "示例：某阅卷网站（请按真实页面修改，或直接在侧边栏用“点选”）",
+    "enabled": false,
+    "hostPattern": "exam\\.example\\.com$",
+    "answerSelector": ".student-answer",
+    "scoreInputSelector": "input.score-input",
+    "submitSelector": "button.submit",
+    "nextSelector": ""
+  }
+]

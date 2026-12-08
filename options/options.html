@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>AI 阅卷 - 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="logo">✓</div>
+    <div><h1>设置</h1><p>免费使用：填自己的模型 Key，模型费付给服务商。Key 只保存在这台电脑的浏览器里。</p></div>
+  </header>
+
+  <div class="card" id="aboutCard">
+    <div class="verhead">
+      <div>
+        <h2 style="margin:0">版本介绍 <small id="verNo">v1.1.0</small></h2>
+        <p class="help" style="margin-top:4px">AI 阅卷助手：用你自己的模型 Key，按标准答案批改手写答案。</p>
+      </div>
+      <span class="verTag">免费版</span>
+    </div>
+    <div class="verMeta"><span>发布：2026-12-08</span><span>开发：艾克的Ai工坊</span><span>授权：免费使用</span></div>
+    <table class="cmp">
+      <thead><tr><th>能力</th><th>免费版</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>批改份数</td><td>不限</td><td>不再需要激活码，也没有试用期</td></tr>
+        <tr><td>自动连批 / 自动提交</td><td>✓</td><td>按你的设置在网页上自动填分、提交</td></tr>
+        <tr><td>学习 / 报告 / CSV</td><td>✓</td><td>从你的改分里学习，导出记录和报告</td></tr>
+        <tr><td>多方案 / 双评 / 一题多解</td><td>✓</td><td>多套评分方案、每份评两次、解法审核</td></tr>
+        <tr><td>软件更新</td><td>跟随商店</td><td>商店安装自动更新；也可填更新检查地址</td></tr>
+      </tbody>
+    </table>
+    <p class="help"><b>费用：</b>本插件免费，不再收激活费；模型费由你付给模型服务商。</p>
+    <details class="verMore">
+      <summary>v1.1.0 更新内容</summary>
+      <ul>
+        <li><b>取消激活限制</b>：不再需要激活码、试用期或份数额度，安装即用全功能。</li>
+        <li><b>本工具由“艾克的Ai工坊”开发</b>；喜欢本插件，给作者点点关注，有后续更新。</li>
+        <li><b>一题多解</b>：标准答案没覆盖的解法先分析，老师确认后补充到本题细则并立即重评。</li>
+        <li><b>学科/题型选择</b>：语文作文按维度分档，数学/物理/化学等按过程分和术语评分。</li>
+        <li><b>试跑评分尺度</b>：用一段文字答案先试评，检查标准答案和评分细则能否跑通。</li>
+        <li><b>更新提醒</b>（商店更新 / 自建更新 JSON）和<b>可信时间校验</b>。</li>
+        <li>模型列表安全转义，避免服务端返回的模型名注入页面。</li>
+      </ul>
+    </details>
+    <details class="verMore">
+      <summary>版本详情</summary>
+      <ul>
+        <li>版本号：<b id="verFull">1.1.0</b>（免费版）</li>
+        <li>发布：2026-12-08</li>
+        <li>开发：艾克的Ai工坊</li>
+        <li>评分方式：用户自备模型 Key，图片直连所选的模型服务商</li>
+        <li>数据：标准答案、记录、例子、Key 只存本机；图片不落盘</li>
+        <li>授权：免费使用，无需激活码，不限份数</li>
+        <li>托管评分：本版不提供，客户端不调用开发者服务器</li>
+      </ul>
+    </details>
+    <div class="inline" style="margin-top:10px"><button id="copyVer" type="button" class="ghost">复制版本信息</button><span id="verMsg" class="help"></span></div>
+    <label style="margin-top:12px">更新检查地址 <small>（可选：一个返回版本 JSON 的静态地址；留空则只依赖商店更新）</small>
+      <input id="updateUrl" type="url" placeholder="https://你的域名/update.json" />
+    </label>
+    <p class="help" style="margin:6px 0 0">JSON 格式：{"version":"1.0.1","url":"下载页","notes":"更新说明"}。发现新版本会在侧边栏提示，也会弹一次系统通知。</p>
+  </div>
+
+  <div class="card" id="authorCard">
+    <h2>关于作者</h2>
+    <p style="margin:4px 0 8px"><b>本工具由“艾克的Ai工坊”开发。</b>喜欢本插件，给作者点点关注，有后续更新。</p>
+    <div class="qrBox">
+      <a href="wechat-qr.png" target="_blank" rel="noopener" title="点击查看大图">
+        <img class="qrImg" src="wechat-qr.png" alt="微信公众号二维码：艾克的Ai工坊" width="260" height="347">
+      </a>
+      <div class="qrText">
+        <b>微信扫一扫，关注公众号</b>
+        <p>更新、使用技巧、学科适配会发在这里。</p>
+        <p class="help">二维码图片已内置在插件里，不联网加载。</p>
+      </div>
+    </div>
+    <div class="inline">
+      <a class="authorLink" href="https://github.com/ikeclub/ai-grader" target="_blank" rel="noopener">去 GitHub 关注 / Star</a>
+      <span class="help">关注后能收到新版本、评分提示词和学科适配的更新。</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>不知道选哪个模型？</h2>
+    <p class="help" style="margin-top:0">拿你自己批过的卷子，让几个 AI 各批一遍，看谁的分数最接近你。入口在侧边栏的 <b>⑥ 对比</b> 页（<a href="../compare/compare.html" target="_blank">也可以在大窗口打开</a>）。</p>
+  </div>
+
+  <p id="devNote" class="help" style="margin:0 2px">以下是你自己的模型接口设置（默认使用；模型费由你付给服务商）。</p>
+
+  <div class="card">
+    <h2>主模型 <small>读完字之后，负责打分</small></h2>
+    <label>用哪家的 AI
+      <select id="provider"></select>
+      <span class="help">选一家，会自动填好接口地址。然后填 API Key，再点“获取模型列表”，从里面挑一个模型</span>
+    </label>
+    <label>接口地址
+      <input id="baseUrl" type="text" placeholder="https://api.deepseek.com" />
+      <span class="help">OpenAI 兼容格式。本地模型可以填 http://localhost:11434/v1 这类地址</span>
+    </label>
+    <label>API Key
+      <div class="inline"><input id="apiKey" type="password" autocomplete="off" /><button id="toggleKey" type="button" class="ghost">显示</button></div>
+    </label>
+    <label>模型
+      <div class="inline"><input id="model" type="text" list="modelList" placeholder="点右边“获取模型列表”后，点这里选；也可以手动输入" /><button id="fetchModels" type="button" class="ghost">获取模型列表</button></div>
+      <datalist id="modelList"></datalist>
+      <span class="help" id="modelHelp">要评手写图片，DeepSeek 请选 deepseek-flash（只有它能看图）</span>
+    </label>
+  </div>
+
+  <details class="card">
+    <summary>看图模型 <small>负责读手写图片（必须是能看图的）；也用来把标准答案图片转成文字</small></summary>
+    <p class="help">批手写图片分两步：先由“看图模型”把字一个个读出来，再由“主模型”按标准答案打分。下面三项不填，就都用主模型（主模型要能看图）。主模型是纯文字模型时，这里必须填一个能看图的。</p>
+    <label>看图接口地址<input id="visionBaseUrl" type="text" placeholder="留空 = 同上" /></label>
+    <label>看图 API Key<input id="visionApiKey" type="password" autocomplete="off" placeholder="留空 = 同上" /></label>
+    <label>看图模型
+      <div class="inline"><input id="visionModel" type="text" list="visionList" placeholder="例如 deepseek-flash / qwen-vl-max / gpt-4o" /><button id="fetchVision" type="button" class="ghost">获取模型列表</button></div>
+      <datalist id="visionList"></datalist>
+      <span class="help">列表用上面三项的地址和 Key 去拿；三项留空，就用主模型那一家的</span>
+    </label>
+  </details>
+
+  <div class="card">
+    <h2>评分设置</h2>
+    <label>思考模式 <small id="thinkName"></small>
+      <select id="thinkingMode">
+        <option value="off">关闭：更省钱、更快，评分一般够用</option>
+        <option value="on">开启：先想一想再回答，更慢更贵，难题可能更准</option>
+        <option value="default">不指定：用这家模型自己的默认</option>
+      </select>
+      <span class="help" id="thinkHelp"></span>
+    </label>
+    <div class="grid3" style="grid-template-columns:repeat(2,1fr)">
+      <label>温度<input id="temperature" type="number" min="0" max="1" step="0.1" /><span class="help">0 最稳定</span></label>
+      <label>超时（秒）<input id="timeoutSec" type="number" min="5" max="300" /><span class="help">本地模型建议 120</span></label>
+    </div>
+    <label>置信度门槛
+      <input id="imgThreshold" type="number" min="0.3" max="1" step="0.05" />
+      <span class="help">AI 把握低于它就暂停，等你来看。想让更多卷子自动过，就调低（比如 0.65）；想更保险就调高。默认 0.8。</span>
+    </label>
+    <label>手写里有几处看不清【?】就暂停
+      <input id="unclearPause" type="number" min="1" max="20" step="1" />
+      <span class="help">读图时认不出的字会标成【?】。少于这个数：照常批，只在记录里标出来请你抽查；达到这个数，或【?】占到约 10% 以上：暂停让你看；占到约 35% 以上：不评分。默认 3。</span>
+    </label>
+    <div class="help"><b>“置信度”是什么？</b>AI 每批一份，会自己说一句“这份我有几成把握”（0 到 1）。低于上面的门槛，就暂停，等你来看。它是 AI 的自我感觉，不是保证——AI 也可能“很有把握地错”，所以前几份仍建议自己确认。</div>
+    <details class="adv">
+      <summary>额外请求参数（高级，可选）</summary>
+      <p class="help">给接口多带几个参数，用来控制各家模型自己的功能（比如关闭思考、调推理强度）。写成 JSON，留空就不加。写错参数名，接口可能报 400。</p>
+      <textarea id="extraBody" rows="3" placeholder='例如：{"enable_thinking": false}' spellcheck="false"></textarea>
+      <p class="help">常见写法（以各家官方文档为准，模型不同可能不一样）：<br>
+        通义千问（百炼）关思考：<code>{"enable_thinking": false}</code><br>
+        智谱 GLM、豆包、DeepSeek 关思考：<code>{"thinking": {"type": "disabled"}}</code>（这三家上面的“思考模式”已经会自动加，不用重复写）<br>
+        OpenAI 新推理模型降低思考：<code>{"reasoning_effort": "minimal"}</code>（有的模型支持 "none"，不支持的会报错）<br>
+        其他家请查它的“OpenAI 兼容”文档里关于 thinking / reasoning 的参数。</p>
+    </details>
+    <label class="opt"><div class="t"><b>使用 JSON 模式</b><small>接口报 response_format 错误时关掉</small></div><input id="jsonMode" type="checkbox" class="sw" /></label>
+    <label class="opt"><div class="t"><b>发送前遮盖手机号、身份证号、邮箱</b><small>只对文字有效；图片里的姓名没法自动遮盖</small></div><input id="redact" type="checkbox" class="sw" /></label>
+  </div>
+
+  <div class="savebar">
+    <span id="msg"></span>
+    <button id="clearData" type="button" class="ghost">清除本机数据</button>
+    <button id="test" type="button" class="ghost">测试连接</button>
+    <button id="save" type="button" class="primary">保存</button>
+  </div>
+</div>
+<script src="options.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI 阅卷</title>
+  <link rel="stylesheet" href="panel.css" />
+  <link rel="stylesheet" href="../compare/compare.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="logo">✓</div>
+    <div class="ttl"><b>AI 阅卷助手</b><small id="subtitle">方案：-</small></div>
+    <button id="licChip" class="chip lic l-ok" title="免费版：全功能开放">免费版</button>
+    <span id="runState" class="chip idle">未开始</span>
+    <button id="btnSettings" class="icon" title="接口设置（API Key、模型）">⚙</button>
+  </header>
+
+  <div class="brandbar">由 <b>艾克的Ai工坊</b> 开发 · 喜欢本插件，给作者点点关注，有后续更新</div>
+
+  <!-- 更新 / 时间异常提示 -->
+  <div id="updateBar" class="notice update" hidden>
+    <span id="updateText">发现新版本</span>
+    <button id="btnUpdateGo" class="mini">查看</button>
+    <button id="btnUpdateLater" class="mini">稍后</button>
+  </div>
+  <div id="timeBar" class="notice warn" hidden></div>
+
+  <!-- 首次使用同意：说明图片会发给谁 -->
+  <div id="consent" class="consent" hidden>
+    <div class="consent-box">
+      <h3>开始前，请确认</h3>
+      <p>AI 阅卷助手会把当前题目的<strong>答案图片</strong>直接发送给<strong>你在设置里选择的 AI 模型服务商</strong>（例如 DeepSeek、通义千问、OpenAI），由它评分；不经过开发者的服务器。模型费由你付给该服务商，插件免费使用。</p>
+      <p>插件不保存图片，只在本机保留分数、错因、AI 转写等文字记录。请确认你有权处理这些学生作业，并已按学校要求做好脱敏；不要批改包含身份证号、手机号等无关个人信息的图片。</p>
+      <p class="consent-sub">继续即表示你同意上述数据处理方式。可随时在设置页清除本机全部数据。</p>
+      <div class="consent-btns">
+        <button id="consentOk" class="primary">同意并继续</button>
+        <button id="consentNo">暂不使用</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pauseCard" class="pause" hidden></div>
+
+  <div class="live">
+    <div class="metrics">
+      <div><b id="mDone">0</b><span>已处理（份）</span></div>
+      <div><b id="mTok">0</b><span>tokens</span></div>
+      <div><b id="mCost">0.00</b><span>费用（元）</span></div>
+    </div>
+    <div id="prog" class="prog"><i id="progBar"></i></div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="answer" class="on">① 答案</button>
+    <button data-tab="page">② 识别</button>
+    <button data-tab="rules">③ 规则</button>
+    <button data-tab="log">④ 记录</button>
+    <button data-tab="learn">⑤ 学习</button>
+    <button data-tab="cmp">⑥ 对比</button>
+  </nav>
+
+  <main>
+    <!-- ① 标准答案 -->
+    <section data-panel="answer">
+      <div class="card">
+        <div class="lbl">这道题的方案 <small>每道题存一个，换题时切换</small></div>
+        <div class="row"><select id="profile" class="grow"></select><button id="btnNewProfile" class="mini">＋ 新建</button><button id="btnDelProfile" class="mini">删除</button></div>
+      </div>
+      <div class="card">
+        <div class="grid3" style="grid-template-columns:repeat(2,1fr)">
+          <label>学科
+            <select id="pSubject">
+              <option value="general">通用</option>
+              <option value="chinese">语文</option>
+              <option value="math">数学</option>
+              <option value="english">英语</option>
+              <option value="physics">物理</option>
+              <option value="chemistry">化学</option>
+              <option value="biology">生物</option>
+              <option value="history">历史</option>
+              <option value="politics">政治</option>
+              <option value="geography">地理</option>
+              <option value="other">其他</option>
+            </select>
+          </label>
+          <label>题型
+            <select id="pTask">
+              <option value="auto">自动判断</option>
+              <option value="objective">客观题</option>
+              <option value="calculation">计算/解答题</option>
+              <option value="experiment">实验/探究题</option>
+              <option value="short">简答/材料题</option>
+              <option value="essay">作文/论述题</option>
+              <option value="diagram">图表/读图题</option>
+            </select>
+          </label>
+        </div>
+        <div class="hint">学科/题型只影响提示词，不改变分数、日志和报告格式。</div>
+      </div>
+      <div class="card">
+        <div class="grid3" style="grid-template-columns:repeat(2,1fr)">
+          <label>满分<input id="pMax" type="number" min="0" step="0.5" /></label>
+          <label>给分单位
+            <select id="pStep"><option value="0.5">0.5</option><option value="1">1</option><option value="0.1">0.1</option></select>
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">原题 <small>可选；多解法、应用题建议填，AI 读图和评分都会参考</small></div>
+        <textarea id="pStem" placeholder="把原题题干贴在这里。不填也能用，但多解法题建议填，AI 更容易看懂学生的方法。"></textarea>
+      </div>
+      <div class="card">
+        <div class="lbl">标准答案 <small>粘贴文字，或上传 txt / docx / 图片</small></div>
+        <textarea id="pRef" placeholder="把这道题的标准答案贴在这里（有多个可接受答案就都写上）。也可以直接粘贴截图。"></textarea>
+        <div class="row">
+          <button id="btnUpload" class="mini">📎 上传文件</button>
+          <span class="hint">图片由 AI 转成文字，转完请核对一遍</span>
+          <input id="fileInput" type="file" accept=".txt,.md,.csv,.docx,image/*" multiple hidden />
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">评分细则 <small>可不填；写了更准</small></div>
+        <textarea id="pRubric" placeholder="例如：提到能量转化 3分；提到有机物合成 3分；提到氧气 2分；表达清楚 2分"></textarea>
+      </div>
+      <div class="card" id="additionsCard" hidden>
+        <div class="lbl">本题补充解法 <small>老师确认过的；和标准答案不一致时优先用这里</small></div>
+        <div id="rubricAdditions"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">试跑评分尺度 <small>用当前标准答案、细则、学科试评一段文字；不写记录</small></div>
+        <textarea id="pTest" placeholder="粘贴一段学生答案（文字），点下面按钮试评。用来检查你的评分细则能不能跑通。"></textarea>
+        <div class="row">
+          <button id="btnTestGrade" class="mini">试评这段答案</button>
+          <span id="testMsg" class="hint"></span>
+        </div>
+        <div id="testOut" class="testout"></div>
+      </div>
+    </section>
+
+    <!-- ② 识别页面 -->
+    <section data-panel="page" hidden>
+      <div class="card">
+        <ol class="steps">
+          <li>切到阅卷网页那个标签页</li>
+          <li>点下面的按钮（第一次浏览器会问是否允许，选“允许”）</li>
+          <li>看网页上的彩色框对不对</li>
+        </ol>
+        <button id="btnScan" class="primary wide">🔍 识别并高亮</button>
+        <div class="legend"><span><i class="dot b"></i>学生答案</span><span><i class="dot g"></i>分数栏</span><span><i class="dot r"></i>提交键</span><span><i class="dot q"></i>题号</span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">识别结果</div>
+        <div id="scanInfo" class="scan"><div class="empty">还没识别。点上面的按钮开始。</div></div>
+      </div>
+      <div class="card">
+        <div class="lbl">没识别对？手动点选 <small>点按钮，再到网页上点一下对应位置；每个网站只需点一次</small></div>
+        <div class="chips">
+          <button class="mini" data-pick="answer"><i class="dot b"></i>答案区</button>
+          <button class="mini" data-pick="score"><i class="dot g"></i>分数栏</button>
+          <button class="mini" data-pick="submit"><i class="dot r"></i>提交键</button>
+          <button class="mini" data-pick="next"><i class="dot n"></i>下一份键（可选）</button>
+          <button class="mini" data-pick="qid"><i class="dot q"></i>题号/题目名（可选，防串题）</button>
+        </div>
+        <div class="row"><button id="btnClearRule" class="mini">清除这个网站的点选</button></div>
+      </div>
+    </section>
+
+    <!-- ③ 阅卷规则 -->
+    <section data-panel="rules" hidden>
+      <div class="card">
+        <div class="card hint" style="margin:0 0 8px">本插件只批<b>手写图片</b>答案（扫描件、拍照都行）。</div>
+        <div class="opt"><div class="t"><b>提交方式</b><small>“只填分”更保守</small></div>
+          <select id="oMode"><option value="auto">自动填分并提交</option><option value="fillOnly">只填分，我来点提交</option></select></div>
+        <div class="opt"><div class="t"><b>前几份先让我确认</b><small>试运行用，建议 3 份以上</small></div>
+          <input id="oFirst" type="number" min="0" /></div>
+        <div class="opt"><div class="t"><b>连续几份 0 分就暂停</b><small>防止页面串题时一路批成 0 分；0 表示不检查</small></div>
+          <input id="oZeroStop" type="number" min="0" max="20" /></div>
+      </div>
+      <div class="card">
+        <label class="opt"><div class="t"><b>空白答案直接给 0 分</b><small>关掉的话，遇到空白会暂停等你</small></div><input id="oBlank" type="checkbox" class="sw" /></label>
+        <label class="opt"><div class="t"><b>0 分 / 满分也让我确认</b><small>极端分数更容易出错</small></div><input id="oExtreme" type="checkbox" class="sw" /></label>
+        <label class="opt"><div class="t"><b>手写图片：先单独读图，再评分</b><small>读图时不给 AI 看标准答案，它没法“照答案猜”；看不清的字会标【?】并暂停让你核对。多一次调用，费用略增</small></div><input id="oStrict" type="checkbox" class="sw" /></label>
+        <label class="opt"><div class="t"><b>每份评两次，不一致就暂停</b><small>更稳，但费用约 ×1.5 到 ×2</small></div><input id="oDouble" type="checkbox" class="sw" /></label>
+      </div>
+      <div class="card">
+        <label class="opt"><div class="t"><b>让 AI 参考我以前的改分</b><small>AI 会翻你的“笔记本”（⑤ 学习页），越用越贴近你的标准</small></div><input id="oLearn" type="checkbox" class="sw" /></label>
+        <div class="opt"><div class="t"><b>每份最多参考几个例子</b><small>越多越准，但每份多花一点 token</small></div><input id="oLearnK" type="number" min="0" max="8" /></div>
+      </div>
+      <div class="card hint">拿不准的时候（AI 没把握、字迹看不清、答案里有“给我满分”之类的话、找不到按钮等），会自动暂停，等你处理完再继续。</div>
+    </section>
+
+    <!-- ④ 记录 -->
+    <section data-panel="log" hidden>
+      <div class="card">
+        <div id="stats" class="stats"></div>
+        <div class="row">
+          <button id="btnReport" class="mini primary">📄 生成报告</button>
+          <button id="btnExport" class="mini">导出 CSV</button>
+          <button id="btnClearLog" class="mini">清空</button>
+        </div>
+      </div>
+      <div class="card"><div class="lbl">最近处理的 <small>最近 30 份</small></div><div id="logList"></div></div>
+    </section>
+
+    <!-- ⑤ 学习 -->
+    <section data-panel="learn" hidden>
+      <div class="card">
+        <div class="lbl">AI 的“笔记本” <small>你每次改分、每次确认，它都会记下来</small></div>
+        <div id="learnStats" class="stats"></div>
+        <div id="trend" class="hint" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">我的评分尺度 <small>AI 打分时会优先遵守；你写的或你点了“采纳”的才生效</small></div>
+        <textarea id="pCalib" placeholder="每行一条，例如：&#10;只写结论、没有过程，最多给一半分&#10;书写小错误扣 0.5 分，同一个错不重复扣"></textarea>
+        <div class="row"><button id="btnDistill" class="mini primary">✨ 让 AI 根据我的改分总结几条</button><span id="distillHint" class="hint"></span></div>
+        <div id="draft"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">AI 记住的例子 <small>点“不参考”可以排除你觉得打错的</small></div>
+        <div id="exList"></div>
+        <div class="row"><button id="btnClearEx" class="mini">清空这道题的所有例子</button></div>
+      </div>
+    </section>
+
+    <!-- ⑥ 模型对比 -->
+    <section data-panel="cmp" hidden>
+      <div id="cmpRoot" class="cmp"></div>
+    </section>
+  </main>
+
+  <div id="solutionModal" class="modal" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><b>发现标准答案未覆盖的解法</b><button id="btnReviewClose" class="mini" title="关闭">×</button></div>
+      <div class="hint">AI 只做了分析，没有直接给分。确认后加入本题细则并立即重评；不确认不会改分。</div>
+      <div id="solutionBody"></div>
+      <div class="modal-btns">
+        <button id="btnReviewAdd" class="primary">确认并加入本题细则</button>
+        <button id="btnReviewOnce">仅本次使用</button>
+        <button id="btnReviewReject">不采用，按原细则评分</button>
+        <button id="btnReviewWrong">这是错误解法</button>
+        <button id="btnReviewManual" class="mini">暂不处理</button>
+        <button id="btnReviewSave" class="primary" hidden>保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="status" class="toast" title="点一下关闭"></div>
+
+  <footer class="dock">
+    <div id="ready" class="ready"></div>
+    <div class="limitbar"><span>本次批</span><input id="oLimit" type="number" min="0" placeholder="不限" /><span>份就停（留空 / 0 = 不限）</span></div>
+    <div class="ctl">
+      <button id="btnStart" class="primary grow">▶ 开始阅卷</button>
+      <button id="btnPause">⏸ 暂停</button>
+      <button id="btnStop">■ 停止</button>
+    </div>
+  </footer>
+
+  <script src="boot.js"></script>
+  <script src="../lib/docx-lite.js"></script>
+  <script src="../lib/ink.js"></script>
+  <script src="../lib/report.js"></script>
+  <script src="../lib/learn.js"></script>
+  <script src="panel.js"></script>
+  <script type="module" src="../compare/compare.js"></script>
+</body>
+</html>
+

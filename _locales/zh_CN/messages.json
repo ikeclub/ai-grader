@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "AI 阅卷助手"
+  },
+  "appDesc": {
+    "message": "识别页面上的学生答案，和标准答案比对打分，自动填分并提交；拿不准时暂停，等老师接管。"
+  },
+  "actionTitle": {
+    "message": "AI 阅卷"
+  }
+}

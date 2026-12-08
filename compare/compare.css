@@ -1,0 +1,49 @@
+/* 模型对比：同时给侧边栏（窄）和单独大页面（.wide）用 */
+.cmp{font-size:13px;color:var(--text)}
+.cmp [hidden]{display:none!important}
+.cmp .card{margin-bottom:10px}
+.cmp h3{margin:0 0 6px;font-size:14px}
+.cmp h3 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:4px}
+.cmp .help{color:var(--sub);font-size:12px;margin:4px 0;line-height:1.5}
+.cmp .q{color:var(--bad);font-weight:600}
+.cmp .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.cmp .btns .primary{padding:7px 18px}
+.cmp input[type=number]{width:84px}
+.cmp .textform{margin:8px 0;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.cmp .textform textarea{width:100%;min-height:60px}
+.cmp .samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin-top:8px}
+.cmp.wide .samples{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cmp .samp{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg);display:flex;flex-direction:column;gap:5px;font-size:12px}
+.cmp .samp .thumb{width:100%;height:70px;object-fit:contain;background:#fff;border-radius:6px}
+.cmp .samp .txt{height:70px;overflow:hidden;color:var(--sub);line-height:1.5}
+.cmp .samp .row{display:flex;gap:5px;align-items:center;margin:0}
+.cmp .samp .row input{width:62px;padding:3px 5px}
+.cmp .samp .x{margin-left:auto}
+.cmp .mrow{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.cmp .mrow .top{display:flex;gap:6px;align-items:center}
+.cmp .mrow .top select{flex:1;min-width:0}
+.cmp .mrow .chk{display:flex;gap:4px;align-items:center;font-weight:400;white-space:nowrap}
+.cmp .mrow input[type=text],.cmp .mrow input[type=password]{width:100%;background:var(--card)}
+.cmp .mrow .mn{display:flex;gap:6px}.cmp .mrow .mn input{flex:1;min-width:0}
+.cmp .prog{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}
+.cmp .prog div{height:100%;width:0;background:var(--pri);transition:width .2s}
+.cmp .verdict{padding:9px 11px;border-radius:10px;background:var(--pri-bg);margin-bottom:8px;line-height:1.7}
+.cmp .mcard{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:var(--bg)}
+.cmp .mcard.best{border-color:var(--ok);background:var(--ok-bg)}
+.cmp .mh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cmp .mbig{font-size:22px;font-weight:700;margin:2px 0 4px}.cmp .mbig small{font-size:12px;font-weight:400;color:var(--sub)}
+.cmp .kv{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 10px;font-size:12px}
+.cmp .kv span{color:var(--sub)}
+.cmp .scroll{overflow-x:auto}
+.cmp table.rt{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+.cmp .rt th,.cmp .rt td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.cmp .rt th{background:var(--bg)}
+.cmp .rt .thumb{width:70px;max-height:48px;object-fit:contain;background:#fff}
+.cmp .rt details{font-size:11px;color:var(--sub)}
+.cmp .d0{color:var(--ok);font-weight:600}.cmp .d1{color:#d98a00;font-weight:600}.cmp .d2{color:var(--bad);font-weight:600}
+.cmp details summary{cursor:pointer;color:var(--pri)}
+.cmp.wide{max-width:900px;margin:0 auto}
+.cmp.wide .kv{grid-template-columns:auto 1fr auto 1fr auto 1fr auto 1fr}
+.cmp .tag{padding:1px 8px;border-radius:999px;font-size:11px;background:var(--pri-bg);color:var(--pri);white-space:nowrap}
+.cmp .tag.ok{background:rgba(31,157,85,.14);color:var(--ok)}.cmp .tag.warn{background:rgba(217,115,13,.14);color:#d9730d}
+.cmp button.mini{padding:3px 9px;font-size:12px;border-radius:7px}
